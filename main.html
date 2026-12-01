@@ -1,0 +1,881 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Um Pedido Especial ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- QRCode.js via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Canvas Confetti via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        wine: {
+                            700: '#88243b',
+                            800: '#6b1d2f',
+                            900: '#4a101d',
+                            950: '#2d0811',
+                        },
+                        roseGold: '#c9935b',
+                        cream: '#fdf8f5',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-romantic {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Corações flutuantes suaves no plano de fundo */
+        .floating-heart {
+            position: fixed;
+            bottom: -10vh;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+            opacity: 0.35;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% { opacity: 0.45; }
+            85% { opacity: 0.35; }
+            100% {
+                transform: translateY(-115vh) rotate(360deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* Pulso suave no botão SIM */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        /* Efeito vidro fosco elegante */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 207, 216, 0.75);
+        }
+
+        .carousel-img {
+            transition: opacity 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-rose-50 via-cream to-amber-50/50 text-stone-800 min-h-screen relative selection:bg-rose-200 selection:text-wine-900">
+
+    <!-- =========================================================================
+         BLOCO DE CONFIGURAÇÃO FÁCIL (EDITE AQUI OS DADOS DO SEU PEDIDO)
+         ========================================================================= -->
+    <script>
+        const CONFIG = {
+            // 1. Nomes do casal
+            seuNome: "Seu Nome",
+            nomeDela: "Nome Dela",
+
+            // 2. Título principal exibido no topo da página
+            titulo: "Para o amor da minha vida",
+
+            // 3. Sua carta romântica (use \n\n para pular linha entre parágrafos)
+            mensagem: "Desde o momento em que nossos caminhos se cruzaram, cada dia ganhou mais cor, mais sentido e mais motivos para sorrir.\n\nCada conversa, cada risada e cada instante ao seu lado me fazem ter ainda mais certeza de que é com você que eu quero dividir os meus dias.\n\nVocê é a minha melhor companhia e o meu lugar favorito no mundo. Hoje eu quero oficializar o que o meu coração já sabe há muito tempo...",
+
+            // 4. Lista de fotos da pasta local "fotos/"
+            // COMO USAR:
+            // - Crie uma pasta chamada "fotos" ao lado deste arquivo index.html
+            // - Coloque suas fotos lá dentro com os nomes abaixo (ou mude os nomes aqui)
+            // - Você pode adicionar ou remover blocos { arquivo: "...", legenda: "..." } à vontade!
+            fotos: [
+                {
+                    arquivo: "fotos/foto1.jpg",
+                    legenda: "Nosso momento especial ❤️"
+                },
+                {
+                    arquivo: "fotos/foto2.jpg",
+                    legenda: "Onde tudo começou a fazer sentido"
+                },
+                {
+                    arquivo: "fotos/foto3.jpg",
+                    legenda: "Meu sorriso favorito é o seu"
+                },
+                {
+                    arquivo: "fotos/foto4.jpg",
+                    legenda: "Que seja apenas o começo da nossa história"
+                }
+            ],
+
+            // 5. Textos dos botões e da tela de comemoração
+            textoBotaoSim: "SIM! ❤️",
+            textoBotaoNao: "Não",
+            mensagemAceite: "Você acaba de me fazer a pessoa mais feliz do mundo! Que este seja o início da nossa melhor fase juntos. Eu te amo!"
+        };
+    </script>
+
+    <!-- Fundo animado de corações -->
+    <div id="hearts-bg" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Controles Flutuantes Discretos no Topo -->
+    <nav class="fixed top-3 inset-x-3 z-50 flex items-center justify-between pointer-events-none max-w-2xl mx-auto">
+        <!-- Botão de Música Ambiente Suave (Sintetizador Web Audio) -->
+        <button id="music-toggle-btn" onclick="toggleAmbientMusic()" class="pointer-events-auto glass-card shadow-sm hover:shadow-md text-wine-900 px-3 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition active:scale-95" title="Tocar/Pausar melodia romântica">
+            <i data-lucide="volume-x" id="music-icon" class="w-4 h-4 text-rose-600"></i>
+            <span id="music-label" class="hidden sm:inline">Música Suave</span>
+        </button>
+
+        <!-- Botão Discreto para Painel QR Code / Admin -->
+        <button id="admin-toggle-btn" onclick="toggleAdminView()" class="pointer-events-auto glass-card shadow-sm hover:shadow-md text-stone-600 hover:text-wine-900 px-3 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition active:scale-95" title="Gerar QR Code e Guia de Publicação">
+            <i data-lucide="qr-code" id="admin-toggle-icon" class="w-4 h-4 text-wine-800"></i>
+            <span id="admin-toggle-text">Gerar QR Code</span>
+        </button>
+    </nav>
+
+    <!-- Toast de Notificação (Substitui alert()) -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <div class="bg-wine-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-rose-400/30 whitespace-nowrap">
+            <i data-lucide="heart" class="w-4 h-4 text-rose-400 fill-rose-400"></i>
+            <span id="toast-message">Notificação</span>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         TELA 1 (PADRÃO): TELA DO PEDIDO DE NAMORO (O QUE ELA VAI VER NO CELULAR)
+         ========================================================================= -->
+    <main id="proposal-view" class="relative z-10 max-w-xl mx-auto px-4 pt-16 pb-20 min-h-screen flex flex-col justify-between">
+        <div class="space-y-7">
+            
+            <!-- Cabeçalho Romântico -->
+            <header class="text-center space-y-2 pt-2">
+                <div class="inline-flex items-center gap-2 text-roseGold text-xs font-semibold uppercase tracking-[0.22em]">
+                    <span>✦</span>
+                    <span id="couple-badge">Para Você</span>
+                    <span>✦</span>
+                </div>
+                <h1 id="proposal-title" class="font-romantic text-3xl sm:text-4xl md:text-5xl font-bold text-wine-900 leading-tight">
+                    Para o amor da minha vida
+                </h1>
+            </header>
+
+            <!-- Galeria / Carrossel de Fotos da Pasta Local -->
+            <section class="glass-card rounded-3xl p-3 sm:p-4 shadow-xl shadow-rose-900/10">
+                <div class="relative aspect-[4/5] sm:aspect-[4/3] w-full overflow-hidden rounded-2xl bg-rose-100/60 select-none">
+                    <!-- Imagem Atual -->
+                    <img id="carousel-img" src="" alt="Nossa foto" class="carousel-img w-full h-full object-cover">
+
+                    <!-- Gradiente Inferior para Legenda -->
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent pt-12 pb-8 px-4 text-center pointer-events-none">
+                        <p id="carousel-caption" class="text-white text-sm sm:text-base font-medium drop-shadow">
+                            Nosso momento especial
+                        </p>
+                    </div>
+
+                    <!-- Contador no Canto Superior -->
+                    <div class="absolute top-3 right-3 bg-black/45 backdrop-blur-md text-white text-xs font-medium px-3 py-1 rounded-full">
+                        <span id="carousel-counter">1 / 4</span>
+                    </div>
+
+                    <!-- Setas de Navegação -->
+                    <button onclick="prevSlide()" aria-label="Foto anterior" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-wine-900 flex items-center justify-center shadow-lg transition active:scale-90">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="nextSlide()" aria-label="Próxima foto" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-wine-900 flex items-center justify-center shadow-lg transition active:scale-90">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+
+                    <!-- Indicadores (Bolinhas) -->
+                    <div id="carousel-dots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5"></div>
+                </div>
+            </section>
+
+            <!-- Carta Romântica -->
+            <article class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg relative">
+                <i data-lucide="quote" class="w-8 h-8 text-rose-200/80 absolute top-5 left-5 pointer-events-none"></i>
+                <div class="relative z-10 space-y-4">
+                    <p id="proposal-message" class="text-stone-700 text-base sm:text-lg leading-relaxed whitespace-pre-line">
+                        Mensagem romântica...
+                    </p>
+                    <div class="pt-2 text-right">
+                        <p id="proposal-signature" class="font-romantic italic text-lg text-wine-800">
+                            Com amor ❤️
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Bloco da Grande Pergunta -->
+            <section id="question-card" class="glass-card rounded-3xl p-7 sm:p-9 shadow-2xl border-2 border-rose-300/80 text-center space-y-6">
+                <div class="space-y-2">
+                    <span class="inline-block text-2xl">💍✨</span>
+                    <h2 class="font-romantic text-3xl sm:text-4xl font-bold text-wine-900">
+                        Quer namorar comigo?
+                    </h2>
+                    <p id="no-feedback-text" class="text-xs sm:text-sm font-medium text-rose-600 min-h-[20px] transition-all"></p>
+                </div>
+
+                <!-- Botões SIM e NÃO -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-1 min-h-[72px]">
+                    <button id="yes-btn" onclick="handleYesClick()" class="animate-heartbeat w-full sm:w-auto min-w-[185px] bg-gradient-to-r from-rose-600 via-wine-800 to-rose-700 hover:from-rose-500 hover:to-wine-900 text-white font-bold text-lg py-4 px-8 rounded-2xl shadow-xl shadow-rose-600/25 flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer z-20">
+                        <span id="yes-btn-label">SIM! ❤️</span>
+                    </button>
+
+                    <button id="no-btn" type="button" class="w-full sm:w-auto min-w-[130px] bg-stone-200/90 hover:bg-stone-300 text-stone-600 font-medium text-sm py-3.5 px-6 rounded-2xl transition-all duration-150 select-none cursor-pointer z-30">
+                        <span id="no-btn-label">Não</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Bloco de Celebração (Aparece ao clicar em SIM) -->
+            <section id="celebration-card" class="hidden glass-card rounded-3xl p-8 sm:p-10 shadow-2xl border-2 border-amber-300 text-center space-y-5 bg-gradient-to-b from-white/95 to-rose-50/95">
+                <div class="w-20 h-20 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto shadow-inner animate-bounce">
+                    <i data-lucide="heart" class="w-10 h-10 fill-rose-600"></i>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-700">Oficialmente Namorados!</span>
+                    <h2 id="celebration-heading" class="font-romantic text-3xl sm:text-4xl font-bold text-wine-900">
+                        Ela disse SIM! ❤️
+                    </h2>
+                    <p id="celebration-message" class="text-stone-700 text-base max-w-md mx-auto leading-relaxed pt-1">
+                        Mensagem de aceite...
+                    </p>
+                </div>
+
+                <div class="bg-white/90 rounded-2xl p-4 border border-rose-200 inline-block shadow-sm">
+                    <p class="text-[11px] text-stone-500 uppercase tracking-wider font-semibold">Início da Nossa Nova Fase</p>
+                    <p id="celebration-date" class="font-romantic text-lg font-bold text-wine-900 mt-0.5"></p>
+                </div>
+
+                <div class="pt-3 flex flex-wrap justify-center gap-3">
+                    <button onclick="fireConfetti()" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow flex items-center gap-2 transition active:scale-95">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Mais Confetes!
+                    </button>
+                    <button onclick="shareAcceptance()" class="bg-wine-900 hover:bg-wine-950 text-white text-sm font-semibold px-5 py-3 rounded-xl shadow flex items-center gap-2 transition active:scale-95">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        Compartilhar Resposta
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- =========================================================================
+         TELA 2 (MODO ADMIN / ?modo=admin): GERADOR DE QR CODE & GUIA DE PUBLICAÇÃO
+         ========================================================================= -->
+    <section id="admin-view" class="hidden relative z-10 max-w-2xl mx-auto px-4 pt-16 pb-20 space-y-6">
+        
+        <header class="text-center space-y-2">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 text-wine-800 shadow-inner">
+                <i data-lucide="qr-code" class="w-6 h-6"></i>
+            </div>
+            <h1 class="font-romantic text-3xl font-bold text-wine-900">Gerador de QR Code & Publicação</h1>
+            <p class="text-stone-600 text-sm max-w-md mx-auto">
+                Configure suas fotos na pasta, publique o site gratuitamente e gere aqui o QR Code para ela escanear.
+            </p>
+        </header>
+
+        <!-- Card 1: Gerador de QR Code da URL Publicada -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+            <div>
+                <label for="published-url-input" class="block text-xs font-bold uppercase tracking-wider text-wine-900 mb-1.5">
+                    1. Cole o link do seu site publicado (Netlify / GitHub Pages)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="url" id="published-url-input" placeholder="https://seu-pedido-especial.netlify.app" class="flex-1 px-4 py-3 rounded-xl bg-white border border-rose-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none text-sm">
+                    <button type="button" onclick="generateQRFromInput()" class="bg-wine-900 hover:bg-wine-950 text-white font-semibold px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition active:scale-95 shrink-0">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        Gerar QR Code
+                    </button>
+                </div>
+                <p class="text-xs text-stone-500 mt-1.5">
+                    Dica: Se você já abriu esta página pelo link online, o endereço já foi preenchido automaticamente acima!
+                </p>
+            </div>
+
+            <!-- Área do QR Code Gerado -->
+            <div class="bg-rose-50/70 border border-rose-200/80 rounded-2xl p-6 text-center space-y-4">
+                <div class="bg-white p-4 rounded-2xl inline-block shadow-md border border-rose-100">
+                    <div id="admin-qrcode-box" class="flex items-center justify-center"></div>
+                </div>
+                <p id="qr-target-label" class="text-xs text-stone-600 break-all max-w-md mx-auto font-mono"></p>
+                
+                <div class="flex flex-wrap justify-center gap-3 pt-1">
+                    <button type="button" onclick="downloadAdminQR()" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition active:scale-95">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Baixar QR Code (PNG)
+                    </button>
+                    <button type="button" onclick="copyAdminURL()" class="bg-white hover:bg-rose-50 text-wine-900 border border-rose-200 text-sm font-medium px-5 py-2.5 rounded-xl flex items-center gap-2 transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copiar Link
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Verificador Automático das Fotos Locais -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-romantic text-xl font-bold text-wine-900 flex items-center gap-2">
+                    <i data-lucide="folder-check" class="w-5 h-5 text-rose-600"></i>
+                    2. Verificação das Fotos na Pasta
+                </h2>
+                <button onclick="checkLocalPhotosStatus()" class="text-xs text-rose-600 hover:text-wine-900 font-semibold underline">
+                    Verificar novamente
+                </button>
+            </div>
+            <p class="text-xs text-stone-600">
+                Abaixo está o status em tempo real das fotos configuradas no bloco <code class="bg-rose-100/80 px-1.5 py-0.5 rounded text-wine-900">CONFIG.fotos</code>:
+            </p>
+            <div id="photos-checklist" class="space-y-2"></div>
+        </div>
+
+        <!-- Card 3: Guia Rápido de Estrutura e Publicação -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg space-y-4 text-sm text-stone-700">
+            <h2 class="font-romantic text-xl font-bold text-wine-900 flex items-center gap-2">
+                <i data-lucide="rocket" class="w-5 h-5 text-rose-600"></i>
+                3. Como Publicar de Graça (2 Minutos)
+            </h2>
+
+            <!-- Árvore de Pastas -->
+            <div class="bg-stone-900 text-rose-100 rounded-2xl p-4 font-mono text-xs leading-relaxed">
+                <p class="text-amber-300 font-semibold mb-1">📁 meu-pedido/ (Pasta que você vai enviar)</p>
+                <p>├── 📄 index.html <span class="text-stone-400">(Este arquivo com seus textos editados)</span></p>
+                <p>└── 📁 fotos/</p>
+                <p>&nbsp;&nbsp;&nbsp;&nbsp;├── 🖼️ foto1.jpg</p>
+                <p>&nbsp;&nbsp;&nbsp;&nbsp;├── 🖼️ foto2.jpg</p>
+                <p>&nbsp;&nbsp;&nbsp;&nbsp;├── 🖼️ foto3.jpg</p>
+                <p>&nbsp;&nbsp;&nbsp;&nbsp;└── 🖼️ foto4.jpg</p>
+            </div>
+
+            <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm leading-relaxed">
+                <li>Abra este <code class="bg-rose-100 px-1 rounded">index.html</code> no Bloco de Notas ou VS Code e edite o <code class="bg-rose-100 px-1 rounded">CONFIG</code> no início do código com seus nomes e sua carta.</li>
+                <li>Crie a pasta <code class="bg-rose-100 px-1 rounded">fotos</code> no mesmo local e salve suas fotos como <code class="bg-rose-100 px-1 rounded">foto1.jpg</code>, <code class="bg-rose-100 px-1 rounded">foto2.jpg</code>, etc.</li>
+                <li>Acesse <strong>app.netlify.com/drop</strong> (ou crie um repositório no <strong>GitHub Pages</strong>) e arraste a pasta <code class="bg-rose-100 px-1 rounded">meu-pedido</code> inteira para lá.</li>
+                <li>Pegue o link gerado (ex: <code class="bg-rose-100 px-1 rounded">https://...netlify.app</code>), cole no campo lá em cima, baixe o QR Code e surpreenda ela! ❤️</li>
+            </ol>
+        </div>
+
+    </section>
+
+    <script>
+        // =========================================================================
+        // ESTADO INTERNO E VARIÁVEIS GLOBAIS
+        // =========================================================================
+        let currentSlideIndex = 0;
+        let isAdminMode = false;
+        let noEscapeCount = 0;
+
+        const FUNNY_NO_PHRASES = [
+            "Tem certeza disso? 🤔",
+            "Ops, botão errado! 😂",
+            "Tenta o outro botão 😉",
+            "Esse botão está com defeito! 🛠️",
+            "Nem adianta tentar clicar aqui 🏃‍♂️💨",
+            "O destino não deixa clicar em Não ❤️",
+            "Errou! O botão certo é o vermelho 👉",
+            "Quase... mas não! 😜"
+        ];
+
+        // =========================================================================
+        // INICIALIZAÇÃO DA PÁGINA
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            spawnFloatingHearts();
+            applyConfigToDOM();
+            setupRunawayNoButton();
+            setupCarouselTouchSwipe();
+
+            // Verifica parâmetro na URL (?modo=admin ou ?modo=pedido)
+            const urlParams = new URLSearchParams(window.location.search);
+            const modo = urlParams.get('modo');
+
+            if (modo === 'admin') {
+                openAdminView();
+            } else {
+                openProposalView();
+            }
+        });
+
+        // Preenche textos e imagens iniciais a partir do objeto CONFIG
+        function applyConfigToDOM() {
+            const coupleText = (CONFIG.seuNome && CONFIG.nomeDela)
+                ? `${CONFIG.seuNome} & ${CONFIG.nomeDela}`
+                : (CONFIG.nomeDela ? `Para ${CONFIG.nomeDela}` : "Para Você");
+
+            document.getElementById('couple-badge').textContent = coupleText;
+            document.getElementById('proposal-title').textContent = CONFIG.titulo;
+            document.getElementById('proposal-message').textContent = CONFIG.mensagem;
+            document.getElementById('proposal-signature').textContent = CONFIG.seuNome
+                ? `Com todo o meu amor, ${CONFIG.seuNome} ❤️`
+                : `Com todo o meu amor ❤️`;
+
+            document.getElementById('yes-btn-label').textContent = CONFIG.textoBotaoSim;
+            document.getElementById('no-btn-label').textContent = CONFIG.textoBotaoNao;
+            document.getElementById('celebration-message').textContent = CONFIG.mensagemAceite;
+
+            if (CONFIG.nomeDela && CONFIG.nomeDela !== "Nome Dela") {
+                document.getElementById('celebration-heading').textContent = `${CONFIG.nomeDela} disse SIM! ❤️`;
+            }
+
+            renderCarouselSlide();
+        }
+
+        // Corações flutuantes decorativos no fundo
+        function spawnFloatingHearts() {
+            const container = document.getElementById('hearts-bg');
+            const icons = ['❤️', '💖', '💕', '✨', '🌹'];
+            for (let i = 0; i < 16; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-heart select-none';
+                el.textContent = icons[i % icons.length];
+                el.style.left = `${Math.random() * 100}vw`;
+                el.style.fontSize = `${Math.random() * 15 + 12}px`;
+                el.style.animationDuration = `${Math.random() * 12 + 12}s`;
+                el.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(el);
+            }
+        }
+
+        // Notificação Toast elegante (sem alert())
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // CARROSSEL DE FOTOS LOCAIS + FALLBACK SVG ELEGANTE
+        // =========================================================================
+        function buildRomanticPlaceholderSVG(filePath) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+                    <defs>
+                        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fff1f2"/>
+                            <stop offset="50%" stop-color="#ffe4e6"/>
+                            <stop offset="100%" stop-color="#fef3c7"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="600" fill="url(#bg)"/>
+                    <rect x="36" y="36" width="728" height="528" rx="28" fill="none" stroke="#fda4af" stroke-width="2" stroke-dasharray="10 8"/>
+                    <text x="400" y="235" text-anchor="middle" font-size="64">📸❤️</text>
+                    <text x="400" y="305" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#6b1d2f">
+                        Foto ainda não encontrada
+                    </text>
+                    <text x="400" y="350" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#881337">
+                        Adicione "${filePath}" na pasta do projeto
+                    </text>
+                    <text x="400" y="388" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#78716c">
+                        Assim que salvar a imagem na pasta, ela aparecerá aqui automaticamente
+                    </text>
+                </svg>
+            `.trim();
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        function renderCarouselSlide() {
+            const photos = CONFIG.fotos && CONFIG.fotos.length > 0
+                ? CONFIG.fotos
+                : [{ arquivo: "fotos/foto1.jpg", legenda: "Nosso momento especial ❤️" }];
+
+            if (currentSlideIndex >= photos.length) currentSlideIndex = 0;
+            const item = photos[currentSlideIndex];
+
+            const imgEl = document.getElementById('carousel-img');
+            const captionEl = document.getElementById('carousel-caption');
+            const counterEl = document.getElementById('carousel-counter');
+            const dotsEl = document.getElementById('carousel-dots');
+
+            // Handler de fallback inteligente se o arquivo local ainda não existir
+            imgEl.onerror = function () {
+                this.onerror = null; // evita loop infinito
+                this.src = buildRomanticPlaceholderSVG(item.arquivo);
+            };
+
+            imgEl.style.opacity = '0.25';
+            setTimeout(() => {
+                imgEl.src = item.arquivo;
+                imgEl.style.opacity = '1';
+            }, 120);
+
+            captionEl.textContent = item.legenda || "";
+            counterEl.textContent = `${currentSlideIndex + 1} / ${photos.length}`;
+
+            // Bolinhas indicadoras
+            dotsEl.innerHTML = '';
+            photos.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.ariaLabel = `Ir para foto ${idx + 1}`;
+                dot.onclick = () => {
+                    currentSlideIndex = idx;
+                    renderCarouselSlide();
+                };
+                dot.className = idx === currentSlideIndex
+                    ? 'w-6 h-2 rounded-full bg-white transition-all shadow'
+                    : 'w-2 h-2 rounded-full bg-white/50 hover:bg-white/80 transition-all';
+                dotsEl.appendChild(dot);
+            });
+        }
+
+        function nextSlide() {
+            const total = CONFIG.fotos.length || 1;
+            currentSlideIndex = (currentSlideIndex + 1) % total;
+            renderCarouselSlide();
+        }
+
+        function prevSlide() {
+            const total = CONFIG.fotos.length || 1;
+            currentSlideIndex = (currentSlideIndex - 1 + total) % total;
+            renderCarouselSlide();
+        }
+
+        function setupCarouselTouchSwipe() {
+            const imgEl = document.getElementById('carousel-img');
+            let startX = 0;
+
+            imgEl.addEventListener('touchstart', (e) => {
+                startX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            imgEl.addEventListener('touchend', (e) => {
+                const endX = e.changedTouches[0].screenX;
+                if (startX - endX > 40) nextSlide();
+                if (endX - startX > 40) prevSlide();
+            }, { passive: true });
+        }
+
+        // =========================================================================
+        // BOTÃO "NÃO" FUJÃO & CELEBRAÇÃO DO "SIM"
+        // =========================================================================
+        function setupRunawayNoButton() {
+            const noBtn = document.getElementById('no-btn');
+
+            const moveButtonAway = (e) => {
+                if (e) e.preventDefault();
+
+                const margin = 20;
+                const btnW = noBtn.offsetWidth || 130;
+                const btnH = noBtn.offsetHeight || 48;
+
+                const maxX = Math.max(margin, window.innerWidth - btnW - margin);
+                const maxY = Math.max(margin + 56, window.innerHeight - btnH - margin);
+
+                const nextX = Math.floor(Math.random() * (maxX - margin + 1)) + margin;
+                const nextY = Math.floor(Math.random() * (maxY - (margin + 56) + 1)) + (margin + 56);
+
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = `${nextX}px`;
+                noBtn.style.top = `${nextY}px`;
+                noBtn.style.width = 'auto';
+                noBtn.style.zIndex = '45';
+
+                const feedback = document.getElementById('no-feedback-text');
+                feedback.textContent = FUNNY_NO_PHRASES[noEscapeCount % FUNNY_NO_PHRASES.length];
+                noEscapeCount++;
+            };
+
+            noBtn.addEventListener('mouseenter', moveButtonAway);
+            noBtn.addEventListener('touchstart', moveButtonAway, { passive: false });
+            noBtn.addEventListener('click', moveButtonAway);
+        }
+
+        function handleYesClick() {
+            const noBtn = document.getElementById('no-btn');
+            noBtn.style.display = 'none';
+
+            document.getElementById('question-card').classList.add('hidden');
+            const celebCard = document.getElementById('celebration-card');
+            celebCard.classList.remove('hidden');
+
+            const todayFormatted = new Date().toLocaleDateString('pt-BR', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('celebration-date').textContent = todayFormatted;
+
+            fireConfetti();
+            celebCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function fireConfetti() {
+            if (typeof confetti !== 'function') return;
+
+            const palette = ['#e11d48', '#88243b', '#f59e0b', '#fda4af', '#ffffff'];
+            confetti({
+                particleCount: 95,
+                spread: 80,
+                origin: { y: 0.65 },
+                colors: palette
+            });
+
+            setTimeout(() => {
+                confetti({ particleCount: 55, angle: 60, spread: 55, origin: { x: 0 }, colors: palette });
+                confetti({ particleCount: 55, angle: 120, spread: 55, origin: { x: 1 }, colors: palette });
+            }, 280);
+        }
+
+        function shareAcceptance() {
+            const msg = (CONFIG.seuNome && CONFIG.nomeDela && CONFIG.seuNome !== "Seu Nome")
+                ? `❤️ ${CONFIG.nomeDela} disse SIM para ${CONFIG.seuNome}! Oficialmente namorados! 💍✨`
+                : `❤️ Eu disse SIM! Oficialmente namorados! 💍✨`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Oficialmente Namorados ❤️',
+                    text: msg
+                }).catch(() => {});
+            } else {
+                const temp = document.createElement('input');
+                temp.value = msg;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                showToast("Mensagem copiada! Cole no WhatsApp ❤️");
+            }
+        }
+
+        // =========================================================================
+        // MÚSICA AMBIENTE SUAVE (WEB AUDIO API - SEM ARQUIVO MP3 EXTERNO)
+        // =========================================================================
+        let audioCtx = null;
+        let isPlayingMusic = false;
+        let musicInterval = null;
+
+        function toggleAmbientMusic() {
+            if (isPlayingMusic) {
+                stopAmbientMusic();
+            } else {
+                startAmbientMusic();
+            }
+        }
+
+        function startAmbientMusic() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                isPlayingMusic = true;
+                document.getElementById('music-icon').setAttribute('data-lucide', 'volume-2');
+                document.getElementById('music-label').textContent = 'Pausar Música';
+                lucide.createIcons();
+
+                // Progressão romântica suave (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
+                const chords = [
+                    [349.23, 440.00, 523.25, 659.25],
+                    [329.63, 392.00, 493.88, 587.33],
+                    [293.66, 349.23, 440.00, 523.25],
+                    [261.63, 329.63, 392.00, 493.88]
+                ];
+                let step = 0;
+
+                const playChord = () => {
+                    if (!isPlayingMusic || !audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const chord = chords[step % chords.length];
+
+                    chord.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+
+                        gain.gain.setValueAtTime(0.0001, now + idx * 0.18);
+                        gain.gain.exponentialRampToValueAtTime(0.028, now + idx * 0.18 + 0.5);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 3.4);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.start(now + idx * 0.18);
+                        osc.stop(now + idx * 0.18 + 3.5);
+                    });
+                    step++;
+                };
+
+                playChord();
+                musicInterval = setInterval(playChord, 3400);
+                showToast("Melodia romântica ativada 🎶");
+            } catch (e) {
+                showToast("Não foi possível iniciar o áudio neste navegador.");
+            }
+        }
+
+        function stopAmbientMusic() {
+            isPlayingMusic = false;
+            if (musicInterval) clearInterval(musicInterval);
+            document.getElementById('music-icon').setAttribute('data-lucide', 'volume-x');
+            document.getElementById('music-label').textContent = 'Música Suave';
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // MODO ADMIN / GERADOR DE QR CODE & VERIFICADOR DE FOTOS
+        // =========================================================================
+        function toggleAdminView() {
+            if (isAdminMode) {
+                openProposalView();
+            } else {
+                openAdminView();
+            }
+        }
+
+        function openProposalView() {
+            isAdminMode = false;
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('proposal-view').classList.remove('hidden');
+
+            document.getElementById('admin-toggle-text').textContent = 'Gerar QR Code';
+            document.getElementById('admin-toggle-icon').setAttribute('data-lucide', 'qr-code');
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAdminView() {
+            isAdminMode = true;
+            document.getElementById('proposal-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.remove('hidden');
+
+            document.getElementById('admin-toggle-text').textContent = 'Voltar ao Pedido';
+            document.getElementById('admin-toggle-icon').setAttribute('data-lucide', 'heart');
+            lucide.createIcons();
+
+            // Preenche automaticamente com a URL limpa atual (sem ?modo=admin)
+            const urlInput = document.getElementById('published-url-input');
+            if (!urlInput.value) {
+                const cleanCurrentUrl = window.location.origin !== 'null' && window.location.protocol.startsWith('http')
+                    ? `${window.location.origin}${window.location.pathname}`
+                    : 'https://meu-pedido-especial.netlify.app';
+                urlInput.value = cleanCurrentUrl;
+            }
+
+            generateQRFromInput();
+            checkLocalPhotosStatus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateQRFromInput() {
+            const input = document.getElementById('published-url-input');
+            const targetUrl = input.value.trim() || 'https://meu-pedido-especial.netlify.app';
+            const qrBox = document.getElementById('admin-qrcode-box');
+            const label = document.getElementById('qr-target-label');
+
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: targetUrl,
+                width: 240,
+                height: 240,
+                colorDark: "#4a101d",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            label.textContent = `Aponta para: ${targetUrl}`;
+        }
+
+        function downloadAdminQR() {
+            const canvas = document.querySelector('#admin-qrcode-box canvas');
+            const img = document.querySelector('#admin-qrcode-box img');
+            const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+
+            if (!dataUrl) {
+                showToast("Gere o QR Code primeiro!");
+                return;
+            }
+
+            const a = document.createElement('a');
+            a.download = 'qrcode-pedido-namoro.png';
+            a.href = dataUrl;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("QR Code em alta resolução baixado!");
+        }
+
+        function copyAdminURL() {
+            const input = document.getElementById('published-url-input');
+            input.select();
+            document.execCommand('copy');
+            showToast("Link copiado para a área de transferência!");
+        }
+
+        // Testa cada arquivo configurado em CONFIG.fotos para avisar quais já estão na pasta
+        function checkLocalPhotosStatus() {
+            const container = document.getElementById('photos-checklist');
+            container.innerHTML = '';
+
+            CONFIG.fotos.forEach((fotoObj, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between bg-white/90 border border-rose-100 rounded-xl px-4 py-2.5 text-xs';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate pr-2">
+                        <span class="font-mono font-semibold text-wine-900">${fotoObj.arquivo}</span>
+                        <span class="text-stone-400 truncate hidden sm:inline">— "${fotoObj.legenda}"</span>
+                    </div>
+                    <span id="photo-status-${index}" class="px-2.5 py-1 rounded-full font-semibold bg-amber-100 text-amber-800 shrink-0">
+                        Verificando...
+                    </span>
+                `;
+                container.appendChild(row);
+
+                const tester = new Image();
+                tester.onload = () => {
+                    const badge = document.getElementById(`photo-status-${index}`);
+                    if (badge) {
+                        badge.className = 'px-2.5 py-1 rounded-full font-semibold bg-emerald-100 text-emerald-800 shrink-0';
+                        badge.textContent = '✓ Encontrada';
+                    }
+                };
+                tester.onerror = () => {
+                    const badge = document.getElementById(`photo-status-${index}`);
+                    if (badge) {
+                        badge.className = 'px-2.5 py-1 rounded-full font-semibold bg-rose-100 text-rose-800 shrink-0';
+                        badge.textContent = '✕ Não encontrada na pasta';
+                    }
+                };
+                tester.src = fotoObj.arquivo;
+            });
+        }
+    </script>
+</body>
+</html>
+```
