@@ -106,13 +106,17 @@
             seuNome: "Bryan",
             nomeDela: "Amanda",
 
-            // 2. Título principal exibido no topo da página
+            // 2. Música personalizada (ex.: "musica.mp3" na mesma pasta do index.html)
+            // Deixe vazio "" para usar apenas a melodia sintetizada
+            musica: "musica.mp3",
+
+            // 3. Título principal exibido no topo da página
             titulo: "O plot twist mais bonito do meu ano",
 
-            // 3. Sua carta romântica (use \n\n para pular linha entre parágrafos)
+            // 4. Sua carta romântica (use \n\n para pular linha entre parágrafos)
             mensagem: "Desde o momento em que nossos caminhos se cruzaram, cada dia ganhou mais cor, mais sentido e mais motivos para sorrir.\n\nCada conversa, cada risada e cada instante ao seu lado me fazem ter ainda mais certeza de que é com você que eu quero dividir os meus dias.\n\nVocê é a minha melhor companhia e o meu lugar favorito no mundo. Mesmo não nos conhecendo há tanto tempo, tudo entre a gente aconteceu de um jeito tão natural que hoje eu quero dar o próximo passo...",
 
-            // 4. Lista de fotos da pasta local "fotos/"
+            // 5. Lista de fotos da pasta local "fotos/"
             // COMO USAR:
             // - Crie uma pasta chamada "fotos" ao lado deste arquivo index.html
             // - Coloque suas fotos lá dentro com os nomes abaixo (ou mude os nomes aqui)
@@ -136,7 +140,7 @@
                 }
             ],
 
-            // 5. Textos dos botões e da tela de comemoração
+            // 6. Textos dos botões e da tela de comemoração
             textoBotaoSim: "SIM! ❤️",
             textoBotaoNao: "Não",
             mensagemAceite: "Você acaba de me fazer a pessoa mais feliz do mundo! Que este seja o início da nossa melhor fase juntos!"
@@ -148,8 +152,8 @@
 
     <!-- Controles Flutuantes Discretos no Topo -->
     <nav class="fixed top-3 inset-x-3 z-50 flex items-center justify-between pointer-events-none max-w-2xl mx-auto">
-        <!-- Botão de Música Ambiente Suave (Sintetizador Web Audio) -->
-        <button id="music-toggle-btn" onclick="toggleAmbientMusic()" class="pointer-events-auto glass-card shadow-sm hover:shadow-md text-wine-900 px-3 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition active:scale-95" title="Tocar/Pausar melodia romântica">
+        <!-- Botão de Música -->
+        <button id="music-toggle-btn" onclick="toggleAmbientMusic()" class="pointer-events-auto glass-card shadow-sm hover:shadow-md text-wine-900 px-3 py-2 rounded-full text-xs font-medium flex items-center gap-1.5 transition active:scale-95" title="Tocar/Pausar música">
             <i data-lucide="volume-x" id="music-icon" class="w-4 h-4 text-rose-600"></i>
             <span id="music-label" class="hidden sm:inline">Música Suave</span>
         </button>
@@ -174,7 +178,7 @@
          ========================================================================= -->
     <main id="proposal-view" class="relative z-10 max-w-xl mx-auto px-4 pt-16 pb-20 min-h-screen flex flex-col justify-between">
         <div class="space-y-7">
-            
+
             <!-- Cabeçalho Romântico -->
             <header class="text-center space-y-2 pt-2">
                 <div class="inline-flex items-center gap-2 text-roseGold text-xs font-semibold uppercase tracking-[0.22em]">
@@ -295,14 +299,14 @@
          TELA 2 (MODO ADMIN / ?modo=admin): GERADOR DE QR CODE & GUIA DE PUBLICAÇÃO
          ========================================================================= -->
     <section id="admin-view" class="hidden relative z-10 max-w-2xl mx-auto px-4 pt-16 pb-20 space-y-6">
-        
+
         <header class="text-center space-y-2">
             <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-rose-100 text-wine-800 shadow-inner">
                 <i data-lucide="qr-code" class="w-6 h-6"></i>
             </div>
             <h1 class="font-romantic text-3xl font-bold text-wine-900">Gerador de QR Code & Publicação</h1>
             <p class="text-stone-600 text-sm max-w-md mx-auto">
-                Configure suas fotos na pasta, publique o site gratuitamente e gere aqui o QR Code para ela escanear.
+                Configure suas fotos e sua música na pasta, publique o site gratuitamente e gere aqui o QR Code para ela escanear.
             </p>
         </header>
 
@@ -330,7 +334,7 @@
                     <div id="admin-qrcode-box" class="flex items-center justify-center"></div>
                 </div>
                 <p id="qr-target-label" class="text-xs text-stone-600 break-all max-w-md mx-auto font-mono"></p>
-                
+
                 <div class="flex flex-wrap justify-center gap-3 pt-1">
                     <button type="button" onclick="downloadAdminQR()" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition active:scale-95">
                         <i data-lucide="download" class="w-4 h-4"></i>
@@ -372,6 +376,7 @@
             <div class="bg-stone-900 text-rose-100 rounded-2xl p-4 font-mono text-xs leading-relaxed">
                 <p class="text-amber-300 font-semibold mb-1">📁 meu-pedido/ (Pasta que você vai enviar)</p>
                 <p>├── 📄 index.html <span class="text-stone-400">(Este arquivo com seus textos editados)</span></p>
+                <p>├── 🎵 musica.mp3 <span class="text-stone-400">(Opcional: sua música escolhida)</span></p>
                 <p>└── 📁 fotos/</p>
                 <p>&nbsp;&nbsp;&nbsp;&nbsp;├── 🖼️ foto1.jpg</p>
                 <p>&nbsp;&nbsp;&nbsp;&nbsp;├── 🖼️ foto2.jpg</p>
@@ -380,7 +385,7 @@
             </div>
 
             <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm leading-relaxed">
-                <li>Abra este <code class="bg-rose-100 px-1 rounded">index.html</code> no Bloco de Notas ou VS Code e edite o <code class="bg-rose-100 px-1 rounded">CONFIG</code> no início do código com seus nomes e sua carta.</li>
+                <li>Abra este <code class="bg-rose-100 px-1 rounded">index.html</code> no Bloco de Notas ou VS Code e edite o <code class="bg-rose-100 px-1 rounded">CONFIG</code> no início do código com seus nomes, sua música e sua carta.</li>
                 <li>Crie a pasta <code class="bg-rose-100 px-1 rounded">fotos</code> no mesmo local e salve suas fotos como <code class="bg-rose-100 px-1 rounded">foto1.jpg</code>, <code class="bg-rose-100 px-1 rounded">foto2.jpg</code>, etc.</li>
                 <li>Acesse <strong>app.netlify.com/drop</strong> (ou crie um repositório no <strong>GitHub Pages</strong>) e arraste a pasta <code class="bg-rose-100 px-1 rounded">meu-pedido</code> inteira para lá.</li>
                 <li>Pegue o link gerado (ex: <code class="bg-rose-100 px-1 rounded">https://...netlify.app</code>), cole no campo lá em cima, baixe o QR Code e surpreenda ela! ❤️</li>
@@ -673,11 +678,25 @@
         }
 
         // =========================================================================
-        // MÚSICA AMBIENTE SUAVE (WEB AUDIO API - SEM ARQUIVO MP3 EXTERNO)
+        // MÚSICA PERSONALIZADA (.MP3) + FALLBACK WEB AUDIO
         // =========================================================================
+        let audioElement = null;
         let audioCtx = null;
         let isPlayingMusic = false;
         let musicInterval = null;
+        let usingFallbackSynth = false;
+
+        function initAudioPlayer() {
+            if (!CONFIG.musica || audioElement) return;
+            audioElement = new Audio(CONFIG.musica);
+            audioElement.loop = true;
+            audioElement.volume = 0.65;
+
+            audioElement.addEventListener('error', () => {
+                audioElement = null;
+                startSynthFallback();
+            });
+        }
 
         function toggleAmbientMusic() {
             if (isPlayingMusic) {
@@ -688,15 +707,32 @@
         }
 
         function startAmbientMusic() {
+            if (CONFIG.musica) {
+                initAudioPlayer();
+                if (audioElement) {
+                    audioElement.play().then(() => {
+                        isPlayingMusic = true;
+                        usingFallbackSynth = false;
+                        updateMusicButtonUI(true);
+                        showToast("Tocando sua música especial 🎶");
+                    }).catch(() => {
+                        startSynthFallback();
+                    });
+                    return;
+                }
+            }
+            startSynthFallback();
+        }
+
+        function startSynthFallback() {
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!audioCtx) audioCtx = new AudioContextClass();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
 
                 isPlayingMusic = true;
-                document.getElementById('music-icon').setAttribute('data-lucide', 'volume-2');
-                document.getElementById('music-label').textContent = 'Pausar Música';
-                lucide.createIcons();
+                usingFallbackSynth = true;
+                updateMusicButtonUI(true);
 
                 // Progressão romântica suave (Fmaj7 -> Em7 -> Dm7 -> Cmaj7)
                 const chords = [
@@ -741,9 +777,20 @@
 
         function stopAmbientMusic() {
             isPlayingMusic = false;
-            if (musicInterval) clearInterval(musicInterval);
-            document.getElementById('music-icon').setAttribute('data-lucide', 'volume-x');
-            document.getElementById('music-label').textContent = 'Música Suave';
+            if (audioElement) {
+                audioElement.pause();
+            }
+            if (musicInterval) {
+                clearInterval(musicInterval);
+                musicInterval = null;
+            }
+            usingFallbackSynth = false;
+            updateMusicButtonUI(false);
+        }
+
+        function updateMusicButtonUI(playing) {
+            document.getElementById('music-icon').setAttribute('data-lucide', playing ? 'volume-2' : 'volume-x');
+            document.getElementById('music-label').textContent = playing ? 'Pausar Música' : 'Música Suave';
             lucide.createIcons();
         }
 
